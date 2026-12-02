@@ -1,0 +1,627 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>YouTube Web & Spotify SD — Smart OS Gateway</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: "Roboto", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: #0f0f0f;
+      color: #f1f1f1;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #0f0f0f; color: #f1f1f1; }
+
+    /* Top YouTube Web Header */
+    header.yt-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 10px 20px;
+      background: rgba(15, 15, 15, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #272727;
+      flex-wrap: wrap;
+    }
+    .yt-brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.5px;
+      color: #ffffff;
+    }
+    .yt-logo-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: #ff0000;
+      color: #ffffff;
+      border-radius: 8px;
+      padding: 4px 10px;
+      font-size: 0.9rem;
+      font-weight: 900;
+    }
+
+    /* Search Bar */
+    .yt-search-form {
+      display: flex;
+      flex: 1;
+      max-width: 600px;
+      min-width: 240px;
+    }
+    .yt-search-form input {
+      flex: 1;
+      background: #121212;
+      color: #f1f1f1;
+      border: 1px solid #303030;
+      border-right: none;
+      border-radius: 40px 0 0 40px;
+      padding: 10px 18px;
+      font-size: 0.96rem;
+      outline: none;
+    }
+    .yt-search-form input:focus {
+      border-color: #3ea6ff;
+    }
+    .yt-search-form button {
+      background: #222222;
+      color: #f1f1f1;
+      border: 1px solid #303030;
+      border-radius: 0 40px 40px 0;
+      padding: 0 22px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .yt-search-form button:hover {
+      background: #303030;
+    }
+
+    /* Device IP Pill */
+    .yt-ip-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #181818;
+      border: 1px solid #272727;
+      border-radius: 24px;
+      padding: 5px 12px;
+      font-size: 0.85rem;
+    }
+    .yt-ip-box input {
+      width: 128px;
+      background: transparent;
+      border: none;
+      color: #3ea6ff;
+      font-weight: 700;
+      font-size: 0.88rem;
+      outline: none;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 16px 20px 40px;
+    }
+
+    /* Category Filter Chips */
+    .yt-chips {
+      display: flex;
+      gap: 10px;
+      overflow-x: auto;
+      padding-bottom: 12px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
+    }
+    .yt-chip {
+      background: #272727;
+      color: #f1f1f1;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    .yt-chip:hover, .yt-chip.active {
+      background: #f1f1f1;
+      color: #0f0f0f;
+    }
+
+    /* Theater Now Playing Banner */
+    .now-playing-theater {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #181818 0%, #1f1212 100%);
+      border: 1px solid #2e2222;
+      margin-bottom: 22px;
+    }
+    .np-meta {
+      flex: 1;
+      min-width: 220px;
+    }
+    .np-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      background: #ff0000;
+      color: #ffffff;
+      margin-bottom: 6px;
+      text-transform: uppercase;
+    }
+    #state {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    #title {
+      font-size: 0.95rem;
+      color: #3ea6ff;
+      margin-top: 4px;
+      font-weight: 600;
+    }
+    #details {
+      font-size: 0.82rem;
+      color: #aaaaaa;
+      margin-top: 4px;
+    }
+    .np-controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      border: 0;
+      border-radius: 20px;
+      padding: 8px 15px;
+      font: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity .15s, transform .1s;
+    }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-yt-red { background: #ff0000; color: #ffffff; }
+    .btn-spotify { background: #1db954; color: #000000; font-weight: 700; }
+    .btn-chip { background: #272727; color: #f1f1f1; }
+    .btn-chip:hover { background: #3a3a3a; }
+
+    /* Video Grid (YouTube Web Style) */
+    #music-status {
+      font-size: 0.9rem;
+      color: #aaaaaa;
+      margin-bottom: 14px;
+    }
+    #music-results {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+      gap: 20px;
+    }
+    .yt-card {
+      display: flex;
+      flex-direction: column;
+      background: #181818;
+      border: 1px solid #272727;
+      border-radius: 14px;
+      overflow: hidden;
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .yt-card:hover {
+      transform: translateY(-2px);
+      border-color: #3ea6ff;
+    }
+    .yt-thumb-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      background: #000000;
+      cursor: pointer;
+    }
+    .yt-thumb-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .yt-duration-badge {
+      position: absolute;
+      right: 8px;
+      bottom: 8px;
+      background: rgba(0, 0, 0, 0.85);
+      color: #ffffff;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+    }
+    .yt-card-body {
+      padding: 12px 14px 14px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .yt-card-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: #f1f1f1;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .yt-card-channel {
+      font-size: 0.82rem;
+      color: #aaaaaa;
+      margin-top: 4px;
+    }
+    .yt-card-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .yt-card-actions button, .yt-card-actions a {
+      flex: 1;
+      text-align: center;
+      text-decoration: none;
+      border-radius: 18px;
+      padding: 7px 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #1db954;
+      color: #000;
+      padding: 12px 20px;
+      border-radius: 10px;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
+      font-weight: 700;
+      display: none;
+      z-index: 999;
+    }
+  </style>
+</head>
+<body>
+  <div id="toast" class="toast"></div>
+
+  <header class="yt-header">
+    <div class="yt-brand">
+      <span class="yt-logo-pill">▶</span>
+      <span>YouTube Smart OS</span>
+    </div>
+
+    <form id="music-search-form" class="yt-search-form">
+      <input id="music-query" type="search" maxlength="120" placeholder="Tìm kiếm video YouTube, bài hát, ca sĩ..." autocomplete="off" required>
+      <button id="music-search" type="submit">🔍 Tìm</button>
+    </form>
+
+    <div class="yt-ip-box">
+      <span>ESP32:</span>
+      <input id="target-esp-ip" type="text" placeholder="192.168.1.3" autocomplete="off">
+      <button class="btn-chip" type="button" onclick="saveEspIp()" style="padding:4px 10px;font-size:0.78rem">Lưu</button>
+    </div>
+  </header>
+
+  <main>
+    <div class="yt-chips">
+      <button class="yt-chip active" type="button" onclick="quickTopic('Nhạc trẻ remix mới nhất')">🔥 Đề xuất</button>
+      <button class="yt-chip" type="button" onclick="quickTopic('Lofi chill dễ ngủ')">🎧 Lofi Chill</button>
+      <button class="yt-chip" type="button" onclick="quickTopic('Nhạc Vpop hit')">🎵 V-Pop Hit</button>
+      <button class="yt-chip" type="button" onclick="quickTopic('Bolero trữ tình chọn lọc')">🎸 Bolero</button>
+      <button class="yt-chip" type="button" onclick="quickTopic('US UK pop hits')">🌎 US-UK</button>
+      <button class="yt-chip" type="button" onclick="quickTopic('Tin tức công nghệ mới')">📰 Tin tức</button>
+    </div>
+
+    <!-- KHU VỰC VIDEO ĐANG PHÁT (NOW PLAYING THEATER) -->
+    <section class="now-playing-theater" aria-labelledby="playback-title">
+      <div class="np-meta">
+        <span class="np-badge">Đang phát trên ESP32-S3 (24 FPS)</span>
+        <div id="state" role="status" aria-live="polite">Đang kiểm tra server…</div>
+        <div id="title"></div>
+        <div id="details"></div>
+      </div>
+      <div class="np-controls">
+        <button id="pause-btn" class="btn-chip" type="button" onclick="togglePauseOnRobot()" disabled>⏸ Tạm dừng</button>
+        <button id="stop" class="btn-yt-red" type="button" disabled>⏹ Dừng phát</button>
+        <button class="btn-chip" type="button" onclick="adjustEspVolume(-10)">🔉 Vol-</button>
+        <button class="btn-chip" type="button" onclick="adjustEspVolume(10)">🔊 Vol+</button>
+      </div>
+    </section>
+
+    <div id="music-status" role="status" aria-live="polite">Chọn chủ đề phía trên hoặc nhập từ khóa để tìm kiếm video YouTube.</div>
+    <div id="music-results" aria-live="polite"></div>
+  </main>
+
+  <script>
+    "use strict";
+
+    const stateLabel = document.getElementById("state");
+    const titleLabel = document.getElementById("title");
+    const detailsLabel = document.getElementById("details");
+    const stopButton = document.getElementById("stop");
+    const pauseButton = document.getElementById("pause-btn");
+    const musicForm = document.getElementById("music-search-form");
+    const musicQuery = document.getElementById("music-query");
+    const musicSearchButton = document.getElementById("music-search");
+    const musicStatus = document.getElementById("music-status");
+    const musicResults = document.getElementById("music-results");
+    const targetEspIpInput = document.getElementById("target-esp-ip");
+    let currentVolume = 70;
+
+    const savedIp = localStorage.getItem("xiaozhi_esp_ip") || "";
+    if (savedIp) targetEspIpInput.value = savedIp;
+    fetch("/health", { cache: "no-store" })
+      .then(r => r.json())
+      .then(h => {
+        if (h && h.esp_ip && h.esp_ip !== targetEspIpInput.value.trim()) {
+          targetEspIpInput.value = h.esp_ip;
+          localStorage.setItem("xiaozhi_esp_ip", h.esp_ip);
+        }
+      })
+      .catch(() => {});
+
+    function saveEspIp() {
+      const ip = targetEspIpInput.value.trim();
+      if (ip) {
+        localStorage.setItem("xiaozhi_esp_ip", ip);
+        showToast("Đã lưu IP ESP32: " + ip);
+      }
+    }
+    targetEspIpInput.addEventListener("change", saveEspIp);
+
+    function showToast(msg, isError = false) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.style.background = isError ? "#ff0000" : "#1db954";
+      toast.style.color = isError ? "#ffffff" : "#000000";
+      toast.style.display = "block";
+      setTimeout(() => { toast.style.display = "none"; }, 3200);
+    }
+
+    const labels = {
+      idle: "Sẵn sàng phát video YouTube",
+      starting: "Đang giải mã luồng YouTube…",
+      connecting: "Đang kết nối màn hình ESP32-S3…",
+      playing: "Đang phát trực tiếp trên ESP32-S3",
+      paused: "Đã tạm dừng",
+      stopping: "Đang dừng phát…",
+      stopped: "Đã dừng",
+      error: "Lỗi phát luồng media"
+    };
+
+    async function refreshStatus() {
+      try {
+        const response = await fetch("/api/status", { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const status = await response.json();
+        stateLabel.textContent = status.message || labels[status.state] || status.state;
+        titleLabel.textContent = status.title ? "▶ " + status.title : "";
+        const stats = status.video_frames ? ` • Khung hình: ${status.video_frames} • Âm thanh: ${status.audio_packets}` : "";
+        detailsLabel.textContent = status.error || ((status.device_ip ? `ESP32 IP: ${status.device_ip}` : "") + stats);
+        const active = ["starting", "connecting", "playing", "paused", "stopping"].includes(status.state);
+        stopButton.disabled = !active;
+        pauseButton.disabled = !["playing", "paused"].includes(status.state);
+        pauseButton.textContent = status.paused ? "▶ Tiếp tục" : "⏸ Tạm dừng";
+        stopButton.dataset.deviceIp = status.device_ip || targetEspIpInput.value.trim() || "";
+        if (status.device_ip && !targetEspIpInput.value) {
+          targetEspIpInput.value = status.device_ip;
+          localStorage.setItem("xiaozhi_esp_ip", status.device_ip);
+        }
+      } catch (error) {
+        stateLabel.textContent = `Không kết nối được Gateway: ${error.message}`;
+        stopButton.disabled = true;
+        pauseButton.disabled = true;
+      }
+    }
+
+    async function togglePauseOnRobot() {
+      try {
+        const res = await fetch("/api/toggle_pause", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: "{}"
+        });
+        const data = await res.json();
+        showToast(data.paused ? "⏸ Đã tạm dừng video" : "▶ Đang tiếp tục phát");
+        refreshStatus();
+      } catch (e) {
+        showToast("Lỗi tạm dừng: " + e.message, true);
+      }
+    }
+
+    async function adjustEspVolume(delta) {
+      currentVolume = Math.max(0, Math.min(100, currentVolume + delta));
+      try {
+        await fetch(`/api/volume?level=${currentVolume}`);
+        showToast(`🔊 Âm lượng ESP32: ${currentVolume}%`);
+      } catch (e) {}
+    }
+
+    stopButton.addEventListener("click", async () => {
+      const deviceIp = stopButton.dataset.deviceIp || targetEspIpInput.value.trim();
+      if (!deviceIp) {
+        showToast("Vui lòng nhập IP ESP32 trước!", true);
+        return;
+      }
+      stopButton.disabled = true;
+      try {
+        await fetch("/api/stop", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ device_ip: deviceIp })
+        });
+        showToast("Đã dừng phát video.");
+      } finally {
+        refreshStatus();
+      }
+    });
+
+    function formatDuration(seconds) {
+      if (!Number.isFinite(seconds) || seconds <= 0) return "LIVE";
+      const hrs = Math.floor(seconds / 3600);
+      const mins = Math.floor((seconds % 3600) / 60);
+      const secs = String(seconds % 60).padStart(2, "0");
+      return hrs > 0 ? `${hrs}:${String(mins).padStart(2, "0")}:${secs}` : `${mins}:${secs}`;
+    }
+
+    async function playDirectlyOnRobot(videoId, title) {
+      const deviceIp = targetEspIpInput.value.trim();
+      if (!deviceIp) {
+        showToast("⚠️ Nhập IP ESP32 ở góc trên trước!", true);
+        targetEspIpInput.focus();
+        return;
+      }
+      showToast(`▶ Đang phát lên ESP32: "${title}"...`);
+      try {
+        const res = await fetch("/api/play", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ video_id: videoId, device_ip: deviceIp })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Lỗi phát trực tiếp");
+        refreshStatus();
+      } catch (e) {
+        showToast("❌ Lỗi: " + e.message, true);
+      }
+    }
+
+    async function pushSongToRobot(videoId, title) {
+      const deviceIp = targetEspIpInput.value.trim();
+      if (!deviceIp) {
+        showToast("⚠️ Nhập IP ESP32 ở góc trên trước!", true);
+        targetEspIpInput.focus();
+        return;
+      }
+      showToast(`⏳ Đang tải MP3 "${title}" vào thẻ SD...`);
+      try {
+        const res = await fetch("/api/music/push-to-robot", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ video_id: videoId, device_ip: deviceIp })
+        });
+        const data = await res.json();
+        if (!data.ok) throw new Error(data.error || "Lỗi nạp bài hát");
+        showToast(`💾 Đang nạp vào thẻ nhớ SD: ${title}`);
+      } catch (e) {
+        showToast("❌ Lỗi: " + e.message, true);
+      }
+    }
+
+    function quickTopic(q) {
+      musicQuery.value = q;
+      musicForm.requestSubmit();
+    }
+
+    musicForm.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const query = musicQuery.value.trim();
+      if (!query) return;
+      musicSearchButton.disabled = true;
+      musicStatus.textContent = `🔍 Đang tìm kiếm "${query}" trên YouTube…`;
+      musicResults.replaceChildren();
+      try {
+        const response = await fetch(`/api/search?q=${encodeURIComponent(query)}`, { cache: "no-store" });
+        const payload = await response.json();
+        if (!response.ok || !payload.ok) throw new Error(payload.error || `HTTP ${response.status}`);
+        const results = Array.isArray(payload.results) ? payload.results : [];
+        if (!results.length) {
+          musicStatus.textContent = "Không tìm thấy video phù hợp. Hãy thử từ khóa khác.";
+          return;
+        }
+        musicStatus.textContent = `Tìm thấy ${results.length} video cho "${query}" (đã đồng bộ sang màn hình ESP32-S3):`;
+        for (const item of results) {
+          const card = document.createElement("article");
+          card.className = "yt-card";
+
+          const thumbWrap = document.createElement("div");
+          thumbWrap.className = "yt-thumb-wrap";
+          thumbWrap.onclick = () => playDirectlyOnRobot(item.id, item.title);
+          if (item.thumbnail) {
+            const image = document.createElement("img");
+            image.src = item.thumbnail;
+            image.alt = "";
+            image.loading = "lazy";
+            thumbWrap.append(image);
+          }
+          const badge = document.createElement("span");
+          badge.className = "yt-duration-badge";
+          badge.textContent = formatDuration(Number(item.duration_seconds));
+          thumbWrap.append(badge);
+
+          const body = document.createElement("div");
+          body.className = "yt-card-body";
+
+          const meta = document.createElement("div");
+          const title = document.createElement("div");
+          title.className = "yt-card-title";
+          title.textContent = item.title || "Video YouTube";
+          const channel = document.createElement("div");
+          channel.className = "yt-card-channel";
+          channel.textContent = item.channel || "YouTube";
+          meta.append(title, channel);
+
+          const actions = document.createElement("div");
+          actions.className = "yt-card-actions";
+
+          const playBtn = document.createElement("button");
+          playBtn.className = "btn-yt-red";
+          playBtn.textContent = "▶ Phát ESP32";
+          playBtn.onclick = () => playDirectlyOnRobot(item.id, item.title);
+
+          const pushBtn = document.createElement("button");
+          pushBtn.className = "btn-spotify";
+          pushBtn.textContent = "💾 Lưu SD";
+          pushBtn.onclick = () => pushSongToRobot(item.id, item.title);
+
+          const download = document.createElement("a");
+          download.className = "btn-chip";
+          download.href = `/api/music/download?id=${encodeURIComponent(item.id || "")}`;
+          download.textContent = "⬇ MP3";
+
+          actions.append(playBtn, pushBtn, download);
+          body.append(meta, actions);
+          card.append(thumbWrap, body);
+          musicResults.append(card);
+        }
+      } catch (error) {
+        musicStatus.textContent = `❌ Tìm kiếm thất bại: ${error.message}`;
+      } finally {
+        musicSearchButton.disabled = false;
+      }
+    });
+
+    refreshStatus();
+    window.setInterval(refreshStatus, 2000);
+  </script>
+</body>
+</html>
